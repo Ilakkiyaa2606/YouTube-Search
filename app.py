@@ -67,16 +67,20 @@ if query:
         title = item['snippet']['title']
         channel = item['snippet']['channelTitle']
         vid = item['id']['videoId']
+        thumbnail_url = item['snippet']['thumbnails']['medium']['url']
         url = f"https://www.youtube.com/watch?v={vid}"
 
         card_class = "video-card top-pick" if idx < 3 else "video-card"
 
         st.markdown(
             f"""
-            <div class="{card_class}">
-                <div class="video-title">{title}</div>
-                <div class="video-channel">📺 {channel}</div>
-                <a href="{url}" target="_blank">▶ Watch Video</a>
+            <div class="{card_class}" style="display: flex; align-items: center;">
+                <img src="{thumbnail_url}" style="width: 150px; height: auto; margin-right: 15px; border-radius: 8px;">
+                <div>
+                    <div class="video-title">{title}</div>
+                    <div class="video-channel">📺 {channel}</div>
+                    <a href="{url}" target="_blank">▶ Watch Video</a>
+                </div>
             </div>
             """,
         unsafe_allow_html=True
