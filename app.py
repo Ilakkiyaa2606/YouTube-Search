@@ -17,7 +17,7 @@ with st.sidebar:
 api_key = "AIzaSyDlg2UFKIdO36rW_YLxImP_ZzngN76bglI"
 youtube = build('youtube', 'v3', developerKey=api_key)
 
-st.title("YouTube AI Search - Prototype")
+st.title("YouTube AI Search - Innovated by Ilakkiyaa")
 query = st.text_input("Enter topics you want to learn:")
 
 st.markdown("""
