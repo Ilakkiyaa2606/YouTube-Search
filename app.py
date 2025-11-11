@@ -7,7 +7,7 @@ with st.sidebar:
     st.markdown("""
     1. Type the topics you want to learn (e.g., *Python loops, functions, datatypes*)  
     2. Click Enter 🔍  
-    3. Explore the top YouTube videos that match your topics.  
+    3. Explore the exact YouTube videos that match your topics.  
     """)
     st.markdown("---")
     st.write("💡 *Tip:* Try adding specific terms for better results.")
@@ -19,6 +19,16 @@ youtube = build('youtube', 'v3', developerKey=api_key)
 
 st.title("YouTube AI Search - Innovated by Ilakkiyaa")
 query = st.text_input("Enter topics you want to learn:")
+max_results=st.slider("Number of results to show",min_value=1,max_value=20,value=5)
+duration_filter=st.radio(
+    "Select video duration :",
+    ("Any", "Short (<4 min)", "Medium (4-20 min)", "Long (>20 min) ")
+)
+
+content_type=st.radio(
+    "select content type : ",
+    ("Any","Shorts","Regular videos")
+)
 
 st.markdown("""
     <style>
@@ -52,16 +62,45 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 if query:
+     # 🔹 Convert duration label to API parameter
+    video_duration = None
+    if duration_filter == "Short (<4 min)":
+        video_duration = "short"
+    elif duration_filter == "Medium (4–20 min)":
+        video_duration = "medium"
+    elif duration_filter == "Long (>20 min)":
+        video_duration = "long"
+
+    # Set videoType parameter based on selection
+    video_type_param = None
+    if content_type == "Shorts":
+        video_type_param = "any"  # We'll filter by duration <= 60s later
+    elif content_type == "Regular Videos":
+        video_type_param = "any"  # We'll filter by duration > 60s later
+
+    # 🔹 YouTube API request 
     request = youtube.search().list(
         q=query,
         part="snippet",
-        maxResults=5,
-        type="video"
+        maxResults=max_results,
+        type="video",
+        videoDuration=video_duration if video_duration else None 
     )
     response = request.execute()
     
     st.write("Top results:")
+    # 🔹 Filter items by content_type (Shorts / Regular Videos)
+    filtered_items = []
+    for item in response['items']:
+        # Example simple filter using title or duration
+        if content_type == "Shorts" and "short" in item['snippet']['title'].lower():
+            filtered_items.append(item)
+        elif content_type == "Regular Videos" and "short" not in item['snippet']['title'].lower():
+            filtered_items.append(item)
+        elif content_type == "Any":
+            filtered_items.append(item)
 
+    # 🔹 Loop through filtered_items to display cards
 # Loop through videos and show as cards
     for idx, item in enumerate(response['items']):
         title = item['snippet']['title']
